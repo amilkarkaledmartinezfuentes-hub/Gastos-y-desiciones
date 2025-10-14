@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economía de una empresa</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f2f4f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  #game-container {
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 500px;
+  }
+
+  h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+  }
+
+  #question {
+    font-size: 1.2em;
+    margin: 20px 0;
+  }
+
+  .btn {
+    padding: 15px;
+    width: 45%;
+    border: none;
+    color: white;
+    font-size: 1em;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .btn:hover {
+    transform: scale(1.05);
+  }
+
+  #trueBtn { background: #2ecc71; }
+  #falseBtn { background: #e74c3c; }
+
+  #message {
+    font-weight: bold;
+    margin-top: 15px;
+  }
+
+  #startBtn {
+    padding: 15px 25px;
+    background-color: #3498db;
+    border: none;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+  }
+
+  #startBtn:hover {
+    background-color: #2980b9;
+  }
+
+  #playerName {
+    padding: 10px;
+    width: 80%;
+    font-size: 1em;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <h1>Economía de una empresa</h1>
+
+  <!-- Pantalla de inicio -->
+  <div id="start-screen">
+    <input type="text" id="playerName" placeholder="Ingresa tu nombre" />
+    <br>
+    <button id="startBtn">Comenzar juego</button>
+  </div>
+
+  <!-- Juego -->
+  <div id="quiz" style="display:none;">
+    <div id="question"></div>
+    <button id="trueBtn" class="btn">Verdadero</button>
+    <button id="falseBtn" class="btn">Falso</button>
+    <div id="message"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { text: "Los costos son los gastos que hace una empresa para producir o vender.", answer: true },
+  { text: "Los costos fijos cambian según la cantidad producida.", answer: false },
+  { text: "Los costos variables dependen del nivel de producción.", answer: true },
+  { text: "El costo total es la resta de los costos fijos y variables.", answer: false },
+  { text: "Los costos cambian con el tiempo por la tecnología y la inflación.", answer: true },
+  { text: "Si los costos suben, la empresa siempre gana más dinero.", answer: false },
+  { text: "La tecnología puede ayudar a reducir costos de producción.", answer: true },
+  { text: "El costo promedio muestra cuánto cuesta producir cada unidad.", answer: true },
+  { text: "El costo marginal indica el gasto por producir una unidad más.", answer: true },
+  { text: "Las empresas no necesitan adaptarse a los cambios en sus costos.", answer: false },
+  { text: "Los costos variables son los que más cambian con el tiempo.", answer: true },
+  { text: "Conocer los costos ayuda a fijar precios correctos.", answer: true },
+  { text: "Si los costos son mayores que los ingresos, hay pérdidas.", answer: true },
+  { text: "La renta del local es un costo variable.", answer: false },
+  { text: "El gasto en materia prima es un ejemplo de costo variable.", answer: true }
+];
+
+let current = 0;
+let player = "";
+
+const questionEl = document.getElementById("question");
+const messageEl = document.getElementById("message");
+const trueBtn = document.getElementById("trueBtn");
+const falseBtn = document.getElementById("falseBtn");
+const quizEl = document.getElementById("quiz");
+const startScreen = document.getElementById("start-screen");
+const startBtn = document.getElementById("startBtn");
+const playerNameInput = document.getElementById("playerName");
+
+startBtn.addEventListener("click", startGame);
+
+function startGame() {
+  player = playerNameInput.value.trim();
+  if (player === "") {
+    alert("Por favor, ingresa tu nombre para comenzar.");
+    return;
+  }
+  current = 0;
+  startScreen.style.display = "none";
+  quizEl.style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  if (current < questions.length) {
+    questionEl.textContent = `${current + 1}. ${questions[current].text}`;
+    messageEl.textContent = "";
+  } else {
+    questionEl.textContent = `🎉 ¡Felicidades, ${player}! Has completado todas las preguntas.`;
+    trueBtn.style.display = "none";
+    falseBtn.style.display = "none";
+    messageEl.textContent = "";
+  }
+}
+
+function resetToStart() {
+  quizEl.style.display = "none";
+  startScreen.style.display = "block";
+  playerNameInput.value = "";
+  trueBtn.style.display = "inline-block";
+  falseBtn.style.display = "inline-block";
+}
+
+function checkAnswer(userAnswer) {
+  if (questions[current].answer === userAnswer) {
+    messageEl.style.color = "#27ae60";
+    messageEl.textContent = "✅ ¡Correcto!";
+    current++;
+    setTimeout(showQuestion, 1000);
+  } else {
+    const remaining = questions.length - current;
+    messageEl.style.color = "#c0392b";
+    messageEl.textContent = `😅 Oops, inténtalo otra vez ${player}. Te faltaban ${remaining} preguntas.`;
+    setTimeout(resetToStart, 3000);
+  }
+}
+
+trueBtn.addEventListener("click", () => checkAnswer(true));
+falseBtn.addEventListener("click", () => checkAnswer(false));
+</script>
+
+</body>
+</html>
